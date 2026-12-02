@@ -1,4 +1,5 @@
 {
+  "flavour": "ender_glider",
   "item": "tide:ender_glider",
   "meals": {
     "modest_meals:curry": [

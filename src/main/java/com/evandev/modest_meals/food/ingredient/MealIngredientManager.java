@@ -71,6 +71,10 @@ public class MealIngredientManager extends JsonReloadListener {
     }
 
     public static Optional<String> familyOf(ResourceLocation mealTypeId, Item item) {
+        Optional<String> flavour = resolveFor(mealTypeId, item).flatMap(MealIngredientVisual::flavour);
+        if (flavour.isPresent()) {
+            return flavour;
+        }
         return getIngredientSprite(mealTypeId, item, 0, 1)
                 .map(sprite -> sprite.getPath().substring(sprite.getPath().lastIndexOf('/') + 1))
                 .map(name -> name.replaceFirst("_\\d+$", ""));

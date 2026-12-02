@@ -1,4 +1,5 @@
 {
+  "flavour": "perch",
   "item": "abnormals_delight:perch_slice",
   "meals": {
     "modest_meals:curry": [

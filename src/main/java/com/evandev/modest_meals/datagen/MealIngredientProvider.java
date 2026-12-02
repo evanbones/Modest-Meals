@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.IntStream;
 
@@ -379,6 +380,73 @@ public class MealIngredientProvider extends JsonDataProvider<MealIngredientProvi
         iceCreamFlavours(entries);
         dishExtras(entries);
         dishes(entries);
+        flavourNames(entries);
+    }
+
+    private static final Map<String, String> FLAVOUR_NAMES = Map.ofEntries(
+            Map.entry("bountifulfares:leek", "leek"),
+            Map.entry("environmental:venison", "venison"),
+            Map.entry("environmental:cooked_venison", "venison"),
+            Map.entry("abnormals_delight:venison_shanks", "venison"),
+            Map.entry("abnormals_delight:cooked_venison_shanks", "venison"),
+            Map.entry("nomansland:raw_venison", "venison"),
+            Map.entry("nomansland:cooked_venison", "venison"),
+            Map.entry("nomansdelight:venison_chop", "venison"),
+            Map.entry("nomansdelight:cooked_venison_chop", "venison"),
+            Map.entry("environmental:duck", "duck"),
+            Map.entry("environmental:cooked_duck", "duck"),
+            Map.entry("abnormals_delight:duck_fillet", "duck"),
+            Map.entry("abnormals_delight:cooked_duck_fillet", "duck"),
+            Map.entry("nomansland:raw_horse", "horse"),
+            Map.entry("nomansland:cooked_horse", "horse"),
+            Map.entry("nomansland:horse_steak", "horse"),
+            Map.entry("nomansdelight:horse_cuts", "horse"),
+            Map.entry("nomansdelight:cooked_horse_cuts", "horse"),
+            Map.entry("nomansland:frog_leg", "frog"),
+            Map.entry("nomansland:cooked_frog_leg", "frog"),
+            Map.entry("quark:crab_leg", "crab"),
+            Map.entry("quark:cooked_crab_leg", "crab"),
+            Map.entry("minersdelight:bat_wing", "bat"),
+            Map.entry("minersdelight:smoked_bat_wing", "bat"),
+            Map.entry("minersdelight:spider_leg", "spider"),
+            Map.entry("minersdelight:baked_spider_leg", "spider"),
+            Map.entry("minersdelight:arthropod", "arthropod"),
+            Map.entry("minersdelight:cooked_arthropod", "arthropod"),
+            Map.entry("minersdelight:vegan_patty", "veggie"),
+            Map.entry("infernalexp:blindsight_tongue", "tongue"),
+            Map.entry("abundant_atmosphere:squashberry_jam", "squashberry"),
+            Map.entry("neapolitan:ice_cubes", "ice"),
+            Map.entry("minecraft:pufferfish", "pufferfish"),
+            Map.entry("minecraft:tropical_fish", "tropical_fish"));
+
+    private static final Set<String> GENERIC_FISH_FAMILIES = Set.of("cod", "salmon");
+
+    private static void flavourNames(Map<ResourceLocation, Entry> entries) {
+        entries.replaceAll((key, entry) -> {
+            String flavour = FLAVOUR_NAMES.get(entry.item());
+            if (flavour == null && isOtherFish(entry)) {
+                flavour = fishSpecies(entry);
+            }
+            return flavour == null ? entry : new Entry(entry.item(), entry.meals(), entry.priority(), Optional.of(flavour));
+        });
+    }
+
+    private static String fishSpecies(Entry entry) {
+        String path = ResourceLocation.parse(entry.item()).getPath();
+        path = path.replaceFirst("^(cooked|raw|smoked)_", "").replaceFirst("_slice$", "");
+        return path.equals("kippers") ? "kipper" : path;
+    }
+
+    private static boolean isOtherFish(Entry entry) {
+        if (entry.item().startsWith("#")) {
+            return false;
+        }
+        String family = familyOf(entry.meals());
+        if (family == null || !GENERIC_FISH_FAMILIES.contains(family)) {
+            return false;
+        }
+        String path = ResourceLocation.parse(entry.item()).getPath();
+        return !path.contains("cod") && !path.contains("salmon");
     }
 
     private static final Set<String> SAVOURY = Set.of("adzuki_beans", "baked_potato", "beef", "beetroot",
@@ -687,13 +755,19 @@ public class MealIngredientProvider extends JsonDataProvider<MealIngredientProvi
     public record Entry(
             String item,
             Map<ResourceLocation, MealLayerVisual> meals,
-            int priority
+            int priority,
+            Optional<String> flavour
     ) {
         public static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.fieldOf("item").forGetter(Entry::item),
+                Codec.STRING.optionalFieldOf("flavour").forGetter(Entry::flavour),
                 Codec.unboundedMap(ResourceLocation.CODEC, MealLayerVisual.CODEC).fieldOf("meals").forGetter(Entry::meals),
                 Codec.INT.optionalFieldOf("priority", 0).forGetter(Entry::priority)
-        ).apply(instance, Entry::new));
+        ).apply(instance, (item, flavour, meals, priority) -> new Entry(item, meals, priority, flavour)));
+
+        public Entry(String item, Map<ResourceLocation, MealLayerVisual> meals, int priority) {
+            this(item, meals, priority, Optional.empty());
+        }
 
         public Entry(String item, Map<ResourceLocation, MealLayerVisual> meals) {
             this(item, meals, 0);

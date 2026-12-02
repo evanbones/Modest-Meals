@@ -1,4 +1,5 @@
 {
+  "flavour": "spider",
   "item": "minersdelight:baked_spider_leg",
   "meals": {
     "modest_meals:curry": [

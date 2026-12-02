@@ -1,4 +1,5 @@
 {
+  "flavour": "magma_mackerel",
   "item": "tide:magma_mackerel",
   "meals": {
     "modest_meals:curry": [

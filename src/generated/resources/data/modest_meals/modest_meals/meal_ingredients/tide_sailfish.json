@@ -1,4 +1,5 @@
 {
+  "flavour": "sailfish",
   "item": "tide:sailfish",
   "meals": {
     "modest_meals:curry": [

@@ -1,4 +1,5 @@
 {
+  "flavour": "pufferfish",
   "item": "minecraft:pufferfish",
   "meals": {
     "modest_meals:curry": [

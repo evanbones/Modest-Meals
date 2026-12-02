@@ -1,5 +1,8 @@
 ### Added
 
-- Overflowing Bars compatibility:
-  - Restored and regenerating hearts show on its single health row
-  - Extra stamina stacks onto one row in new colours instead of adding rows.
+- Meal ingredients can set a `flavour` that names the dish.
+
+### Changed
+
+- Leek, venison, duck, horse, frog, crab, bat wing, spider leg, arthropod, vegan patty, blindsight tongue, squashberry jam, ice cubes, pufferfish and tropical fish dishes are named after themselves.
+- Fish other than cod and salmon name dishes after their own species instead of "Cod" or "Salmon".

@@ -1,4 +1,5 @@
 {
+  "flavour": "ice",
   "item": "neapolitan:ice_cubes",
   "meals": {
     "modest_meals:cake": [

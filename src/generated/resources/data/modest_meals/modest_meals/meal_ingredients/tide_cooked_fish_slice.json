@@ -1,4 +1,5 @@
 {
+  "flavour": "fish",
   "item": "tide:cooked_fish_slice",
   "meals": {
     "modest_meals:curry": [

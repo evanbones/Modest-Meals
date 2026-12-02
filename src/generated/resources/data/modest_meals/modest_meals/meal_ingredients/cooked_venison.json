@@ -1,4 +1,5 @@
 {
+  "flavour": "venison",
   "item": "environmental:cooked_venison",
   "meals": {
     "modest_meals:curry": [

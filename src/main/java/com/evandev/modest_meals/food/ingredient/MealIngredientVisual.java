@@ -17,11 +17,13 @@ import java.util.Map;
 import java.util.Optional;
 
 public record MealIngredientVisual(
-        Map<ResourceLocation, MealLayerVisual> meals
+        Map<ResourceLocation, MealLayerVisual> meals,
+        Optional<String> flavour
 ) {
     private static final Codec<MealIngredientVisual> STRICT_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.unboundedMap(ResourceLocation.CODEC, MealLayerVisual.CODEC)
-                    .optionalFieldOf("meals", Map.of()).forGetter(MealIngredientVisual::meals)
+                    .optionalFieldOf("meals", Map.of()).forGetter(MealIngredientVisual::meals),
+            Codec.STRING.optionalFieldOf("flavour").forGetter(MealIngredientVisual::flavour)
     ).apply(instance, MealIngredientVisual::new));
 
     public static final Codec<MealIngredientVisual> CODEC = new Codec<>() {
@@ -42,10 +44,15 @@ public record MealIngredientVisual(
                 r.result().ifPresent(meals::putAll);
             }
 
+            T flavourNode = map.get("flavour");
+            Optional<String> flavour = flavourNode == null
+                    ? Optional.empty()
+                    : ops.getStringValue(flavourNode).result();
+
             map.entries().forEach(pair -> {
                 String key = ops.getStringValue(pair.getFirst()).result().orElse("");
                 if (!key.equals("item") && !key.equals("tag") && !key.equals("target")
-                        && !key.equals("priority") && !key.equals("meals")) {
+                        && !key.equals("priority") && !key.equals("meals") && !key.equals("flavour")) {
                     ResourceLocation mealId = key.contains(":")
                             ? ResourceLocation.parse(key)
                             : ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, key);
@@ -54,7 +61,7 @@ public record MealIngredientVisual(
                 }
             });
 
-            return DataResult.success(Pair.of(new MealIngredientVisual(meals), input));
+            return DataResult.success(Pair.of(new MealIngredientVisual(meals, flavour), input));
         }
 
         @Override
