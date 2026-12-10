@@ -18,16 +18,6 @@
           "duration": 9600
         }
       ]
-    },
-    {
-      "target": "farmersdelight:rotten_tomato",
-      "traits": [
-        {
-          "type": "modest_meals:stamina_depletion",
-          "value": 1.0,
-          "duration": 150
-        }
-      ]
     }
   ]
 }

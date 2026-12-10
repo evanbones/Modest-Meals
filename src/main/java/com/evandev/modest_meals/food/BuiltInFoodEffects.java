@@ -12,6 +12,7 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -29,16 +30,26 @@ public class BuiltInFoodEffects {
         if (!ModConfig.get().foodEffects) {
             return false;
         }
-        String key = FoodTraitManager.effectGrantKey(effect.getEffect());
-        if (FoodTraitManager.suppressionsFor(stack.getItem()).contains(key)) {
+        Set<String> keys = grantKeys(effect);
+        if (keys.stream().anyMatch(FoodTraitManager.suppressionsFor(stack.getItem())::contains)) {
             return false;
         }
         for (FoodTrait trait : FoodTraitManager.getTraits(stack)) {
-            if (FoodTraitManager.getMergeKey(trait).equals(key)) {
+            if (keys.contains(FoodTraitManager.getMergeKey(trait))) {
                 return false;
             }
         }
         return true;
+    }
+
+    private static Set<String> grantKeys(MobEffectInstance effect) {
+        Set<String> keys = new HashSet<>();
+        keys.add(FoodTraitManager.effectGrantKey(effect.getEffect()));
+        MobEffectInstance converted = HungerEffectConversion.convert(effect);
+        if (converted != null) {
+            keys.add(FoodTraitManager.effectGrantKey(converted.getEffect()));
+        }
+        return keys;
     }
 
     public static List<FoodEffect> kept(ItemStack stack, List<FoodEffect> effects) {
@@ -65,8 +76,8 @@ public class BuiltInFoodEffects {
         List<FoodTrait> result = new ArrayList<>(traits);
         for (FoodEffect possible : of(stack)) {
             MobEffectInstance effect = possible.effect();
-            String key = FoodTraitManager.effectGrantKey(effect.getEffect());
-            if (suppressed.contains(key) || result.stream().anyMatch(t -> FoodTraitManager.getMergeKey(t).equals(key))) {
+            Set<String> keys = grantKeys(effect);
+            if (keys.stream().anyMatch(suppressed::contains) || result.stream().anyMatch(t -> keys.contains(FoodTraitManager.getMergeKey(t)))) {
                 continue;
             }
             result.add(new EffectGrantTrait(effect.getEffect(), effect.getDuration(), effect.getAmplifier(),

@@ -1,8 +1,4 @@
-### Added
+### Fixed
 
-- Meal ingredients can set a `flavour` that names the dish.
-
-### Changed
-
-- Leek, venison, duck, horse, frog, crab, bat wing, spider leg, arthropod, vegan patty, blindsight tongue, squashberry jam, ice cubes, pufferfish and tropical fish dishes are named after themselves.
-- Fish other than cod and salmon name dishes after their own species instead of "Cod" or "Salmon".
+- Rotten Tomatoes showing an effect when eaten, even though they can only be thrown.
+- Foods that cause Hunger showing and applying Drained twice when a food trait also grants Drained.
