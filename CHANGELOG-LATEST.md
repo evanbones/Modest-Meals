@@ -1,3 +1,3 @@
 ### Fixed
 
-- Crash on launch on Fabric 1.21.1.
+- Empty Cooking Pot recipes no longer show in EMI when a meal's result item is missing.

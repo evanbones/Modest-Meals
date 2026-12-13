@@ -27,11 +27,11 @@ public final class CookingPotEmiSupport {
             if (!(holder.value() instanceof MealCookingRecipe cooking)) {
                 continue;
             }
+            backing.add(holder.id());
             Optional<MealType> type = MealTypeManager.get(cooking.mealTypeId());
             if (type.isEmpty() || type.get().resolveItem().isEmpty()) {
                 continue;
             }
-            backing.add(holder.id());
             registry.addRecipe(CookingMealEmiRecipe.of(
                     type.get(), cooking.getCookTime(), cooking.getExperience(), pool));
             if (MealEmiIngredients.hasDubious(type.get(), pool)) {
