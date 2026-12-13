@@ -1,6 +1,6 @@
 package com.evandev.modest_meals.mixin.compat;
 
-//? if neoforge_legacy {
+//? if <26.1 {
 import com.evandev.modest_meals.food.HungerEffectConversion;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -18,7 +18,8 @@ public abstract class JeedFoodEffectsMixin {
             method = "buildStaticCache",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/food/FoodProperties$PossibleEffect;effect()Lnet/minecraft/world/effect/MobEffectInstance;"
+                    target = "Lnet/minecraft/world/food/FoodProperties$PossibleEffect;effect()Lnet/minecraft/world/effect/MobEffectInstance;",
+                    remap = true
             ),
             require = 0
     )
